@@ -126,6 +126,7 @@ dialog p{margin:0 0 16px;color:var(--muted);font-size:15px}
   </ol>
   <ul class="beats" id="beats"></ul>
   <p>Drag a card to move it, or tap two cards to swap them. You get three tries, and your best one counts.</p>
+  <p>After each try, a hint tells you how many of your cards are in the right spot: the same place in line as in the best order.</p>
   <div class="tools"><button class="btn primary" id="ok">Got it</button></div>
 </dialog>
 <script>
@@ -227,6 +228,8 @@ function marks(upto){
   $('sy').textContent=t.you;$('st').textContent=t.them;
 }
 const said=s=>s.diff>0?`You win ${s.you} to ${s.them}`:s.diff<0?`You lose ${s.them} to ${s.you}`:`A ${s.you} to ${s.them} draw`;
+// how many cards sit in the same place in line as in the best order, never which ones
+const hint=o=>{const n=o.filter((c,i)=>c===P.best[i]).length;return n?`${n} ${n===1?'card is':'cards are'} in the right spot.`:'No cards are in the right spot.'};
 function message(){
   const left=TRIES-S.tries.length,s=scoreOf(S.order),b=S.tries.length?scoreOf(bestTry()):null;
   const tries=`${left} ${left===1?'try':'tries'} left`;
@@ -236,7 +239,7 @@ function message(){
     if(same(S.order,P.best))return`<strong>The best order wins ${s.you} to ${s.them}.</strong>`;
     return b.diff>0?`<strong>Challenge beaten, ${b.you} to ${b.them}.</strong> The best order wins by ${P.max}.`:`<strong>The challenge holds.</strong> Only ${P.wins} of the 24 orders ${P.wins===1?'beats':'beat'} it.`;
   }
-  if(shown())return`<strong>${said(s)}.</strong> ${s.diff>0?`The best order wins by ${P.max}.`:'Try another order.'} ${tries}.`;
+  if(shown())return`<strong>${said(s)}.</strong> ${s.diff>0?`You can win by ${P.max}. `:''}${hint(S.order)} ${tries}.`;
   return`Order your cards to land more hits than you take. The best order wins by ${P.max}.`;
 }
 function render(){
